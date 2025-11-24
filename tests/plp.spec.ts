@@ -1,39 +1,48 @@
 import { test, expect } from "@playwright/test";
+import LoginPage from "../pom/pages/LoginPage";
+import ProductsPage from "../pom/pages/ProductsPage";
+import CartPage from "../pom/pages/CartPage";
+import { standardUser } from "../test-data/users";
+
+let loginPage: LoginPage;
+let productsPage: ProductsPage;
+let cartPage: CartPage;
 
 test.describe('PLP tests', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('')
-        await page.locator('//input[@id="user-name"]').fill("standard_user");
-        await page.locator('//input[@id="password"]').fill("secret_sauce");
-        await page.locator('//input[@id="login-button"]').click();
-        await expect(page.locator('//*[@data-test="title"]', { hasText: "Products" })).toBeVisible();
+        loginPage = new LoginPage(page);
+        productsPage = new ProductsPage(page);
+        cartPage = new CartPage(page);
+
+        await loginPage.navigate();
+        await loginPage.loginWithCredentials(standardUser.username, standardUser.password);
     })
 
-    test('Check that backpack image is shown', async ({ page }) => {
-        await expect(page.locator('//img[@data-test="inventory-item-sauce-labs-backpack-img"]')).toBeVisible();
+    test('Check that product image is shown', async ({ page }) => {
+        await expect(productsPage.productImage.nth(0)).toBeVisible();
     })
 
-    test('Check that user can add backpack to the cart', async ({ page }) => {
-        await expect(page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]')).toBeVisible();
-        await page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]').click();
-        await expect(page.locator('//button[@data-test="remove-sauce-labs-backpack"]')).toBeVisible();
-        await page.locator('//button[@data-test="remove-sauce-labs-backpack"]').click();
-        await expect(page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]')).toBeVisible();
+    test('Check that user can add product to the cart', async ({ page }) => {
+        await expect(productsPage.productAddToCart.nth(0)).toBeVisible();
+        await productsPage.clickOnAddToCartByIndex(0);
+        await expect(productsPage.productRemove.nth(0)).toBeVisible();
+        await productsPage.clickOnRemoveByIndex(0);
+        await expect(productsPage.productAddToCart.nth(0)).toBeVisible();
     })
 
-    test('Check that user can open shopping cart', async ({ page }) => {
-        await expect(page.locator('//a[@data-test="shopping-cart-link"]')).toBeVisible();
-        await page.locator('//a[@data-test="shopping-cart-link"]').click();
-        await expect(page.locator('//button[@data-test="continue-shopping"]')).toBeVisible();
+    test('Check that user can open product cart', async ({ page }) => {
+        await expect(productsPage.shoppingCart).toBeVisible();
+        await productsPage.clickOnShoppingCartIcon();
+        await expect(cartPage.continueShoppingButton).toBeVisible();
     })
 
-    test('Check that user can remove backpack from the cart', async ({ page }) => {
-        await expect(page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]')).toBeVisible();
-        await page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]').click();
-        await expect(page.locator('//a[@data-test="shopping-cart-link"]')).toBeVisible();
-        await page.locator('//a[@data-test="shopping-cart-link"]').click();
-        await expect(page.locator('//button[@data-test="remove-sauce-labs-backpack"]')).toBeVisible();
-        await page.locator('//button[@data-test="remove-sauce-labs-backpack"]').click();
-        await expect(page.locator('//button[@data-test="remove-sauce-labs-backpack"]')).not.toBeVisible();
+    test('Check that user can remove product from the cart', async ({ page }) => {
+        await expect(productsPage.productAddToCart.nth(0)).toBeVisible();
+        await productsPage.clickOnAddToCartByIndex(0);
+        await expect(productsPage.shoppingCart).toBeVisible();
+        await productsPage.clickOnShoppingCartIcon();
+        await expect(cartPage.productRemove.nth(0)).toBeVisible();
+        await cartPage.clickOnRemoveByIndex(0);
+        await expect(cartPage.productRemove.nth(0)).not.toBeVisible();
     })
 })

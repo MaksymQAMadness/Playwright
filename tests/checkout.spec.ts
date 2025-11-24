@@ -1,20 +1,32 @@
 import { test, expect } from "@playwright/test";
+import LoginPage from "../pom/pages/LoginPage";
+import ProductsPage from "../pom/pages/ProductsPage";
+import CartPage from "../pom/pages/CartPage";
+import { standardUser } from "../test-data/users";
+import CheckoutPage from "../pom/pages/CheckoutPage";
+
+let loginPage: LoginPage;
+let productsPage: ProductsPage;
+let cartPage: CartPage;
+let checkoutPage: CheckoutPage;
 
 test.describe('Checkout tests', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('')
-        await page.locator('//input[@id="user-name"]').fill("standard_user");
-        await page.locator('//input[@id="password"]').fill("secret_sauce");
-        await page.locator('//input[@id="login-button"]').click();
-        await expect(page.locator('//*[@data-test="title"]', { hasText: "Products" })).toBeVisible();
+        loginPage = new LoginPage(page);
+        productsPage = new ProductsPage(page);
+        cartPage = new CartPage(page);
+        checkoutPage = new CheckoutPage(page);
+
+        await loginPage.navigate()
+        await loginPage.loginWithCredentials(standardUser.username, standardUser.password);
     })
     test('Check that user can proceed to checkout after adding item to cart', async ({ page }) => {
-        await expect(page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]')).toBeVisible();
-        await page.locator('//button[@data-test="add-to-cart-sauce-labs-backpack"]').click();
-        await expect(page.locator('//a[@data-test="shopping-cart-link"]')).toBeVisible();
-        await page.locator('//a[@data-test="shopping-cart-link"]').click();
-        await expect(page.locator('//button[@data-test="checkout"]')).toBeVisible();
-        await page.locator('//button[@data-test="checkout"]').click();
-        await expect(page.locator('//*[@data-test="title"]', { hasText: "Checkout: Your Information" })).toBeVisible();
+        await expect(productsPage.productAddToCart.nth(0)).toBeVisible();
+        await productsPage.clickOnAddToCartByIndex(0);
+        await expect(productsPage.shoppingCart).toBeVisible();
+        await productsPage.clickOnShoppingCartIcon();
+        await expect(cartPage.checkoutButton).toBeVisible();
+        await cartPage.clickOnCheckout();
+        await expect(checkoutPage.title).toBeVisible();
     })
 })
